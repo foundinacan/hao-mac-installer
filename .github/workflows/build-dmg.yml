@@ -1,0 +1,30 @@
+name: Build Intel Mac DMG
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "HAOInstaller/**"
+      - "build-dmg.sh"
+      - ".github/workflows/build-dmg.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Intel app and DMG
+        run: |
+          chmod +x ./build-dmg.sh
+          ./build-dmg.sh
+      - name: Upload DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: HAO-USB-Installer-Intel
+          path: build/HAO-USB-Installer-Intel.dmg
+          if-no-files-found: error
+          retention-days: 14
