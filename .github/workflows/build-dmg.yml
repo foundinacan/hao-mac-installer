@@ -1,12 +1,12 @@
-name: Build Intel Mac DMG
+name: Build HAO Source Kit for Intel Mac
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - "HAOInstaller/**"
-      - "build-dmg.sh"
+      - "assemble-source-kit.sh"
+      - "HAO-SOURCE-KIT-README.md"
       - ".github/workflows/build-dmg.yml"
 
 permissions:
@@ -18,14 +18,28 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Build Intel app and DMG
+      - name: Fetch official HAO source repositories
+        uses: actions/checkout@v4
+        with:
+          repository: lythka/hao-patcher
+          path: upstream/hao-patcher
+          fetch-depth: 0
+      - name: Fetch official HAO assets repository
+        uses: actions/checkout@v4
+        with:
+          repository: lythka/hao-assets
+          path: upstream/hao-assets
+          fetch-depth: 0
+      - name: Assemble source kit
         run: |
-          chmod +x ./build-dmg.sh
-          ./build-dmg.sh
-      - name: Upload DMG
+          chmod +x ./assemble-source-kit.sh
+          ./assemble-source-kit.sh
+      - name: Upload source kit
         uses: actions/upload-artifact@v4
         with:
-          name: HAO-USB-Installer-Intel
-          path: build/HAO-USB-Installer-Intel.dmg
+          name: HAO-Source-Kit-Intel-Mac
+          path: |
+            build/HAO-Source-Kit-Intel-Mac.dmg
+            build/HAO-Source-Kit.zip
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
