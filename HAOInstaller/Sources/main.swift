@@ -80,7 +80,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusField.stringValue = "Checking the official HAO release list…"
 
         var request = URLRequest(url: releasesURL)
-        request.setValue("HAO-Mac-Installer/1.1", forHTTPHeaderField: "User-Agent")
+        request.setValue("HAO-Mac-Installer/1.1.1", forHTTPHeaderField: "User-Agent")
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
 
         URLSession.shared.dataTask(with: request) { [weak self] data, response, error in
