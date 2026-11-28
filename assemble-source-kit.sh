@@ -21,7 +21,7 @@ echo "HAO official release payload check"
 echo "=================================="
 ASSETS="Upstream/hao-assets"
 missing=0
-for f in hao hao-RELEASE.tar release.json SHA256SUMS; do
+for f in hao release.json SHA256SUMS; do
   if find "$ASSETS" -type f -name "$f" -print -quit | grep -q .; then
     echo "[FOUND] $f"
   else
@@ -29,6 +29,12 @@ for f in hao hao-RELEASE.tar release.json SHA256SUMS; do
     missing=1
   fi
 done
+if find "$ASSETS" -type f -name 'hao-*.tar' -print -quit | grep -q .; then
+  echo "[FOUND] versioned hao-*.tar archive"
+else
+  echo "[MISSING] versioned hao-*.tar archive"
+  missing=1
+fi
 if [ "$missing" -eq 0 ]; then
   echo
   echo "A candidate release payload is present. Read the upstream verification and install docs before using it."
