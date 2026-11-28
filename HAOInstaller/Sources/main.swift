@@ -101,18 +101,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     guard let releases = try JSONSerialization.jsonObject(with: data) as? [[String: Any]] else {
                         throw NSError(domain: "HAORelease", code: 1)
                     }
-                    let assetURL = releases
-                        .filter { ($0["draft"] as? Bool) == false }
-                        .flatMap { $0["assets"] as? [[String: Any]] ?? [] }
-                        .first { ($0["name"] as? String) == "hao" }
+                    let usableRelease = releases.first { release in
+                        guard (release["draft"] as? Bool) == false,
+                              let assets = release["assets"] as? [[String: Any]] else { return false }
+                        let names = Set(assets.compactMap { $0["name"] as? String })
+                        return names.contains("hao") && names.contains("release.json") && names.contains("SHA256SUMS")
+                    }
+                    let assets = usableRelease?["assets"] as? [[String: Any]] ?? []
+                    let assetURL = assets.first { ($0["name"] as? String) == "hao" }
                         .flatMap { $0["browser_download_url"] as? String }
                     guard let rawURL = assetURL, let url = URL(string: rawURL),
+                          url.scheme == "https",
                           url.host == "github.com",
                           url.path.hasPrefix("/lythka/hao-assets/releases/download/") else {
-                        self.showProblem("The official HAO assets repository currently has no published release containing the required 'hao' installer file. This is the cause of the 404. I did not download an unofficial or substitute file.\n\nCheck the developer's release page and try again after a release is published.")
+                        self.showProblem("There is no complete official HAO release available yet. A usable release must publish the hao launcher, release.json, and SHA256SUMS together. The official assets repository currently has no usable release, so the old download URL returns 404. I will not substitute an unverified file.\n\nCheck the developer's release page and try again after the complete release kit is published.")
                         return
                     }
-                    self.statusField.stringValue = "Official installer found. Opening Terminal…"
+                    self.statusField.stringValue = "Official release kit found. Opening Terminal…"
                     self.launchOfficialInstaller(url: url)
                 } catch {
                     self.showProblem("The official release list could not be read. No installer was downloaded.")
